@@ -8,13 +8,13 @@
   <MyMAC/>
   <Shell>bash</Shell>
   <Privileged>false</Privileged>
-  <Support>https://panda-creator-support-page.duckdns.org/</Support>
-  <Project/>
-  <ReadMe/>
+  <Support>https://panda-creator-support-page.duckdns.org</Support>
+  <Project>https://github.com/Panda-Creator-NL/Video-Converter</Project>
+  <ReadMe>https://github.com/Panda-Creator-NL/Video-Converter#readme</ReadMe>
   <Overview>Simpele WebGUI die een map scant en alle video's converteert via FFmpeg (met automatische Intel QuickSync/VAAPI GPU-acceleratie en CPU-terugval) naar het gewenste formaat, en deze naast het origineel opslaat.</Overview>
   <Category>MediaApp:Video</Category>
   <WebUI>http://[IP]:[PORT:5000]</WebUI>
-  <TemplateURL/>
+  <TemplateURL>https://raw.githubusercontent.com/PandaBoyNL/JOUW-REPO/main/video-converter-gui.xml</TemplateURL>
   <Icon>https://raw.githubusercontent.com/PandaBoyNL/docker-logo-support/refs/heads/main/logo%20XXX.png</Icon>
   <ExtraParams/>
   <PostArgs/>
@@ -24,7 +24,7 @@
   <Requires/>
   <Config Name="WebUI Port" Target="5000" Default="5053" Mode="tcp" Description="De poort voor de Webinterface" Type="Port" Display="always" Required="true" Mask="false">5053</Config>
   <Config Name="Video Map" Target="/videos" Default="/mnt/user/media/" Mode="rw" Description="De Unraid share waar je media in staat." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/media/</Config>
-  <Config Name="Intel / AMD GPU (Optioneel)" Target="/dev/dri" Default="/dev/dri" Mode="" Description="Verwijder deze regel als je server geen Intel/AMD GPU heeft voor hardware-acceleratie." Type="Device" Display="always" Required="false" Mask="false">/dev/dri</Config>
+  <Config Name="Intel / AMD GPU (Optioneel)" Target="/dev/dri" Default="" Mode="" Description="Vul /dev/dri in voor Intel/AMD hardware-acceleratie. Laat leeg als je geen GPU hebt." Type="Device" Display="always" Required="false" Mask="false"></Config>
   <Config Name="Discord Webhook" Target="DISCORD_WEBHOOK" Default="" Mode="" Description="Plak hier je Discord Webhook URL om notificaties te ontvangen. (Laat leeg als je dit niet wilt)" Type="Variable" Display="always" Required="false" Mask="false"></Config>
   <Config Name="Timezone" Target="TZ" Default="Europe/Amsterdam" Mode="" Description="Tijdzone voor de tijdstempels in het logboek." Type="Variable" Display="always" Required="false" Mask="false">Europe/Amsterdam</Config>
   <Config Name="PUID" Target="PUID" Default="99" Mode="" Description="Unraid User ID voor bestandsrechten (standaard 99 = nobody)." Type="Variable" Display="advanced" Required="false" Mask="false">99</Config>

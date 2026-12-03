@@ -25,6 +25,14 @@
         label { font-weight: bold; color: #aaa; margin-top: 5px; display: inline-block; font-size: clamp(14px, 3vw, 16px); }
         select { width: 100%; padding: clamp(12px, 2vw, 16px); border: 1px solid #444; border-radius: 6px; background-color: #2a2a35; color: white; font-size: clamp(14px, 3vw, 16px); cursor: pointer; margin-bottom: 10px; }
 
+        .delete-option-box { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #241b1b; border: 1px solid #5c2b2b; border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; flex-wrap: wrap; }
+        .delete-option-info { display: flex; flex-direction: column; gap: 3px; flex: 1 1 240px; }
+        .delete-option-title { font-weight: bold; color: #ff9b9b; font-size: clamp(14px, 2.8vw, 15px); }
+        .delete-option-desc { color: #bbb; font-size: clamp(12px, 2.4vw, 13px); }
+        .btn-toggle-delete { flex: 0 0 auto; padding: 10px 16px; border-radius: 6px; border: 1px solid #666; background: #2f2f3a; color: #f0f0f0; font-weight: bold; font-size: clamp(13px, 2.6vw, 14px); cursor: pointer; transition: all 0.2s; }
+        .btn-toggle-delete:hover:not(:disabled) { background: #3b3b49; }
+        .btn-toggle-delete.active { background: linear-gradient(45deg, #c82333, #a71d2a); border-color: #ff6b6b; color: #fff; box-shadow: 0 0 10px rgba(220, 53, 69, 0.35); }
+
         .button-group { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 5px; }
         button { flex: 1 1 200px; padding: clamp(12px, 2.5vw, 18px); border: none; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: clamp(14px, 3vw, 16px); transition: all 0.2s; text-align: center; }
         button:hover:not(:disabled) { filter: brightness(1.1); transform: translateY(-1px); }
@@ -89,6 +97,15 @@
                 <option value="mp3">MP3 Audio (.mp3) 🎵</option>
             </select>
 
+            <input type="hidden" id="delete_source" name="delete_source" value="0">
+            <div class="delete-option-box">
+                <div class="delete-option-info">
+                    <span class="delete-option-title">🗑️ Originele bestanden verwijderen na converteren</span>
+                    <span class="delete-option-desc">Alleen nadat het nieuwe bestand succesvol is opgeslagen.</span>
+                </div>
+                <button type="button" id="btnDeleteToggle" class="btn-toggle-delete" onclick="toggleDeleteSource()">Uit (Behouden)</button>
+            </div>
+
             <div class="button-group">
                 <button type="button" id="btnStart" class="btn-start" onclick="startConversion()">▶️ Start Conversie 🚀</button>
                 <button type="button" id="btnStop" class="btn-stop" onclick="stopConversion()" disabled>⏹️ Stop / Afbreken ❌</button>
@@ -109,6 +126,29 @@
     <script>
         let currentFolder = '';
         let lastLogKey = '';
+        let deleteSourceEnabled = false;
+
+        function toggleDeleteSource() {
+            if (!deleteSourceEnabled) {
+                const ok = confirm("Let op: als deze optie aanstaat worden originele bestanden definitief verwijderd zodra de conversie is gelukt. Wil je dit inschakelen?");
+                if (!ok) return;
+            }
+            deleteSourceEnabled = !deleteSourceEnabled;
+            updateDeleteToggleUI();
+        }
+
+        function updateDeleteToggleUI() {
+            const hiddenInput = document.getElementById('delete_source');
+            const btn = document.getElementById('btnDeleteToggle');
+            hiddenInput.value = deleteSourceEnabled ? '1' : '0';
+            if (deleteSourceEnabled) {
+                btn.classList.add('active');
+                btn.textContent = 'Aan (Verwijderen) 🗑️';
+            } else {
+                btn.classList.remove('active');
+                btn.textContent = 'Uit (Behouden)';
+            }
+        }
 
         function loadFolders(path) {
             fetch('/api/folders?path=' + encodeURIComponent(path))
@@ -167,6 +207,10 @@
                 const ok = confirm("Je hebt de volledige hoofdmap (/) geselecteerd. Weet je zeker dat je ALLE submappen wilt scannen en converteren?");
                 if (!ok) return;
             }
+            if (deleteSourceEnabled) {
+                const okDel = confirm("Je hebt 'Originele bestanden verwijderen' AAN staan. Weet je zeker dat je de bronbestanden na succesvolle conversie wilt verwijderen?");
+                if (!okDel) return;
+            }
             fetch('/start', { method: 'POST', body: new FormData(document.getElementById('convForm')) })
                 .then(r => r.json())
                 .then(data => {
@@ -192,6 +236,7 @@
                     document.getElementById('progress-fill').style.width = data.percent + '%';
                     document.getElementById('btnStart').disabled = Boolean(data.running);
                     document.getElementById('btnStop').disabled = !data.running;
+                    document.getElementById('btnDeleteToggle').disabled = Boolean(data.running);
                 })
                 .catch(() => {
                     document.getElementById('status').textContent = '⚠️ Verbinding met container verbroken...';
@@ -216,6 +261,7 @@
 
         setInterval(pollStatus, 1000);
         window.onload = () => {
+            updateDeleteToggleUI();
             loadFolders('');
             pollStatus();
         };

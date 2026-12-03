@@ -285,11 +285,12 @@ def run_ffmpeg(cmd, file_name, duration):
                 current_process = None
 
 
-def convert_videos(subfolder, target_ext):
+def convert_videos(subfolder, target_ext, delete_source=False):
     global is_running
     converted_count = 0
     failed_count = 0
     skipped_count = 0
+    deleted_count = 0
 
     try:
         search_path, _ = safe_join_base(subfolder)
@@ -299,7 +300,9 @@ def convert_videos(subfolder, target_ext):
             add_log(msg)
             return
 
-        add_log(f"🚀 Nieuwe taak gestart: converteren naar {target_ext.upper()} in /{subfolder}" if subfolder else f"🚀 Nieuwe taak gestart: converteren naar {target_ext.upper()} in /")
+        loc_label = f"/{subfolder}" if subfolder else "/"
+        del_label = " | Origineel verwijderen: AAN" if delete_source else ""
+        add_log(f"🚀 Nieuwe taak gestart: converteren naar {target_ext.upper()} in {loc_label}{del_label}")
         set_status("🔍 Scannen van mappen...", 0)
 
         files_to_convert = []
@@ -392,6 +395,14 @@ def convert_videos(subfolder, target_ext):
                     apply_unraid_permissions(out_file)
                     converted_count += 1
                     add_log(f"✅ Succes! '{file}' -> '{os.path.basename(out_file)}'")
+
+                    if delete_source and os.path.exists(out_file) and os.path.getsize(out_file) > 0:
+                        try:
+                            os.remove(in_file)
+                            deleted_count += 1
+                            add_log(f"🗑️ Origineel verwijderd: '{file}'")
+                        except OSError as del_err:
+                            add_log(f"⚠️ Kon origineel '{file}' niet verwijderen: {del_err}")
                 else:
                     remove_if_exists(tmp_file)
                     failed_count += 1
@@ -402,14 +413,15 @@ def convert_videos(subfolder, target_ext):
                 add_log(f"❌ Onverwachte fout bij '{file}': {e}")
 
         if not is_stop_requested():
+            del_summary = f", {deleted_count} origineel verwijderd" if delete_source else ""
             if failed_count == 0:
-                add_log(f"🎉 Klaar! {converted_count} bestand(en) succesvol omgezet ({skipped_count} overgeslagen).")
+                add_log(f"🎉 Klaar! {converted_count} bestand(en) succesvol omgezet ({skipped_count} overgeslagen{del_summary}).")
                 set_status(f"✅ Klaar! ({converted_count} geconverteerd) ✨", 100)
-                send_discord(f"🎉 **Wachtrij Voltooid!**\n{converted_count} bestand(en) succesvol geconverteerd naar `{target_ext.upper()}`! ✨")
+                send_discord(f"🎉 **Wachtrij Voltooid!**\n{converted_count} bestand(en) succesvol geconverteerd naar `{target_ext.upper()}`{del_summary}! ✨")
             else:
-                add_log(f"⚠️ Wachtrij afgerond met fouten: {converted_count} gelukt, {failed_count} mislukt, {skipped_count} overgeslagen.")
+                add_log(f"⚠️ Wachtrij afgerond met fouten: {converted_count} gelukt, {failed_count} mislukt, {skipped_count} overgeslagen{del_summary}.")
                 set_status(f"⚠️ Klaar met {failed_count} fout(en) ({converted_count} gelukt)", 100)
-                send_discord(f"⚠️ **Wachtrij Afgerond met Fouten**\nGelukt: {converted_count} | Mislukt: {failed_count} | Overgeslagen: {skipped_count}")
+                send_discord(f"⚠️ **Wachtrij Afgerond met Fouten**\nGelukt: {converted_count} | Mislukt: {failed_count} | Overgeslagen: {skipped_count}{del_summary}")
     finally:
         with state_lock:
             is_running = False
@@ -476,13 +488,15 @@ def start():
     if target_ext not in ALLOWED_TARGETS:
         return jsonify({"ok": False, "message": "Niet-ondersteund doelformaat."}), 400
 
+    delete_source = request.form.get('delete_source', '0').strip().lower() in ('1', 'true', 'yes', 'on')
+
     with state_lock:
         if is_running:
             return jsonify({"ok": False, "message": "Er is al een conversie bezig."}), 409
         is_running = True
         stop_flag = False
 
-    worker = threading.Thread(target=convert_videos, args=(clean_rel, target_ext), daemon=True)
+    worker = threading.Thread(target=convert_videos, args=(clean_rel, target_ext, delete_source), daemon=True)
     worker.start()
     return jsonify({"ok": True, "message": "Gestart"})
 

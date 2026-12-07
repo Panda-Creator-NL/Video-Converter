@@ -1,8 +1,8 @@
 <?xml version="1.0"?>
 <Container version="2">
   <Name>VideoConverterGUI</Name>
-  <Repository>pandaboynl/videoconvertergui:latest</Repository>
-  <Registry>https://hub.docker.com/r/pandaboynl/videoconvertergui</Registry>
+  <Repository>pandacreatornl/videoconvertergui:latest</Repository>
+  <Registry>https://hub.docker.com/r/pandacreatornl/videoconvertergui</Registry>
   <Network>bridge</Network>
   <MyIP/>
   <MyMAC/>
@@ -14,8 +14,8 @@
   <Overview>Simpele WebGUI die een map scant en alle video's converteert via FFmpeg (met automatische Intel QuickSync/VAAPI GPU-acceleratie en CPU-terugval) naar het gewenste formaat, en deze naast het origineel opslaat.</Overview>
   <Category>MediaApp:Video</Category>
   <WebUI>http://[IP]:[PORT:5000]</WebUI>
-  <TemplateURL>https://raw.githubusercontent.com/PandaBoyNL/JOUW-REPO/main/video-converter-gui.xml</TemplateURL>
-  <Icon>https://raw.githubusercontent.com/PandaBoyNL/docker-logo-support/refs/heads/main/logo%20XXX.png</Icon>
+  <TemplateURL>https://raw.githubusercontent.com/PandaCreatorNL/JOUW-REPO/main/video-converter-gui.xml</TemplateURL>
+  <Icon>https://raw.githubusercontent.com/PandaCreatorNL/docker-logo-support/refs/heads/main/logo%20XXX.png</Icon>
   <ExtraParams/>
   <PostArgs/>
   <CPUset/>
